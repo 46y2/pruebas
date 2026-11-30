@@ -100,37 +100,59 @@
   <!-- =====================================================================
        BARRA SUPERIOR FIJA: IDENTIDAD + FILTROS GLOBALES EN CASCADA
   ====================================================================== -->
-  <header class="sticky top-0 z-40 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#201C2D]/10">
-    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+  <header class="sticky top-0 z-40 bg-[#FAF9F5]/95 backdrop-blur-md border-b border-[#201C2D]/10">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex items-center justify-between gap-3">
 
         <!-- Marca & Contexto -->
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#201C2D] text-[#FAF9F5] flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm">
-              OC.
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#201C2D]">Outside Co.</h1>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E4F497] text-[#201C2D]">
-                  Vista Ejecutiva
-                </span>
-              </div>
-              <p class="text-xs text-[#5C576B]">Control de Proyectos & Pipeline Comercial · Noviembre 2026</p>
-            </div>
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#201C2D] text-[#FAF9F5] flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm shrink-0">
+            OC.
           </div>
-
-          <!-- Contador rápido en móvil -->
-          <div id="mobileFilterBadge" class="lg:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EFEDF2] text-[#201C2D]">
-            5 cuentas activas
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#201C2D] truncate">Outside Co.</h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E4F497] text-[#201C2D] shrink-0">
+                Vista Ejecutiva
+              </span>
+            </div>
+            <p class="text-xs text-[#5C576B] truncate">Control de Proyectos & Pipeline Comercial · Noviembre 2026</p>
           </div>
         </div>
 
-        <!-- Filtros Globales en Cascada -->
+        <!-- Botón Persistente Expandir / Colapsar Filtros (Siempre visible en móvil y escritorio) -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnToggleFilters" type="button" onclick="toggleFiltersPanel()" aria-expanded="true" aria-controls="filtersCollapsibleBody"
+            class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl bg-[#201C2D] hover:bg-[#201C2D]/90 text-[#FAF9F5] shadow-sm transition active:scale-[0.98] cursor-pointer">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-[#E4F497]"></i>
+            <span id="toggleFiltersLabel">Ocultar filtros</span>
+            <span id="toggleFiltersBadge" class="hidden px-1.5 py-0.2 rounded-full bg-[#E4F497] text-[#201C2D] text-[10px] font-extrabold">0</span>
+            <i id="toggleFiltersChevron" data-lucide="chevron-up" class="w-3.5 h-3.5 text-white/80 transition-transform duration-300"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- RESUMEN COMPACTO CUANDO LOS FILTROS ESTÁN COLAPSADOS -->
+      <div id="collapsedFiltersSummary" onclick="toggleFiltersPanel()" role="button" tabindex="0"
+        title="Haz clic para expandir y editar los filtros globales"
+        class="hidden mt-2.5 px-3.5 py-2 rounded-xl bg-white border border-[#201C2D]/10 hover:border-[#201C2D]/25 shadow-sm flex items-center justify-between gap-2 cursor-pointer transition group">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[#8E7AD6] shrink-0"></span>
+          <div id="collapsedSummaryText" class="text-xs text-[#5C576B] truncate">
+            <!-- Dinámico: Cliente / Proyecto / Servicio / Responsable -->
+          </div>
+        </div>
+        <span class="text-[11px] font-bold text-[#201C2D] group-hover:underline shrink-0 flex items-center gap-1">
+          <span>Editar</span>
+          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+        </span>
+      </div>
+
+      <!-- PANEL EXPANDIBLE DE SELECTORES EN CASCADA -->
+      <div id="filtersCollapsibleBody" class="mt-3 pt-2.5 border-t border-[#201C2D]/8 transition-all duration-300">
         <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <!-- Filtro Cliente -->
-          <div class="relative flex-1 sm:flex-initial min-w-[145px]">
+          <div class="relative flex-1 sm:flex-initial min-w-[155px]">
             <label for="filterCliente" class="sr-only">Cliente</label>
             <select id="filterCliente" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
               <option value="ALL">Cliente: Todos</option>
@@ -138,7 +160,7 @@
           </div>
 
           <!-- Filtro Proyecto (Cascada desde Cliente) -->
-          <div class="relative flex-1 sm:flex-initial min-w-[165px]">
+          <div class="relative flex-1 sm:flex-initial min-w-[175px]">
             <label for="filterProyecto" class="sr-only">Proyecto</label>
             <select id="filterProyecto" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
               <option value="ALL">Proyecto: Todos</option>
@@ -146,7 +168,7 @@
           </div>
 
           <!-- Filtro Servicio -->
-          <div class="relative flex-1 sm:flex-initial min-w-[160px]">
+          <div class="relative flex-1 sm:flex-initial min-w-[165px]">
             <label for="filterServicio" class="sr-only">Servicio</label>
             <select id="filterServicio" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
               <option value="ALL">Servicio: Todos</option>
@@ -154,7 +176,7 @@
           </div>
 
           <!-- Filtro Responsable -->
-          <div class="relative flex-1 sm:flex-initial min-w-[155px]">
+          <div class="relative flex-1 sm:flex-initial min-w-[160px]">
             <label for="filterResponsable" class="sr-only">Responsable</label>
             <select id="filterResponsable" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
               <option value="ALL">Responsable: Todos</option>
@@ -163,17 +185,17 @@
 
           <!-- Botón Limpiar Filtros -->
           <button id="btnResetFilters" type="button" onclick="resetAllFilters()"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#F0EFEB] hover:bg-[#EFEDF2] text-[#201C2D] border border-[#201C2D]/10 transition active:scale-[0.98]"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#F0EFEB] hover:bg-[#EFEDF2] text-[#201C2D] border border-[#201C2D]/10 transition active:scale-[0.98] cursor-pointer"
             title="Restablecer todos los filtros globales">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>Limpiar</span>
           </button>
         </div>
-      </div>
 
-      <!-- Píldoras de estado de filtro activo -->
-      <div id="activeFilterPills" class="hidden mt-2.5 pt-2 border-t border-[#201C2D]/5 flex flex-wrap items-center gap-1.5 text-[11px]">
-        <!-- Generado dinámicamente -->
+        <!-- Píldoras de estado de filtro activo -->
+        <div id="activeFilterPills" class="hidden mt-2.5 pt-2 border-t border-[#201C2D]/5 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <!-- Generado dinámicamente -->
+        </div>
       </div>
     </div>
   </header>
@@ -1031,8 +1053,8 @@
     const OUTSIDE_STAGES = [
       { num: 1, short: 'Know', full: 'Diagnóstico' },
       { num: 2, short: 'Design', full: 'Solución' },
-      { num: 3, short: 'Propuesta', full: 'Validación' },
-      { num: 4, short: 'Activate', full: 'Implementación' },
+      { num: 3, short: 'Activate', full: 'Implementación' },
+      { num: 4, short: 'Iterate', full: 'Optimización' },
       { num: 5, short: 'Measure', full: 'Cierre' }
     ];
 
@@ -1044,6 +1066,7 @@
       proyecto: 'ALL',
       servicio: 'ALL',
       responsable: 'ALL',
+      filtersExpanded: window.innerWidth >= 768, // Colapsado por defecto en móvil para máxima limpieza
       followUpView: 'list',      // 'list' | 'calendar'
       followUpHorizon: 7,        // 7 | 15
       salesDimension: 'servicio', // 'servicio' | 'etapa' | 'responsable'
@@ -1161,7 +1184,8 @@
 
     function renderActiveFilterPills() {
       const container = document.getElementById('activeFilterPills');
-      const mobileBadge = document.getElementById('mobileFilterBadge');
+      const badgeEl = document.getElementById('toggleFiltersBadge');
+      const summaryTextEl = document.getElementById('collapsedSummaryText');
       const active = [];
 
       if (state.cliente !== 'ALL') active.push({ key: 'cliente', label: `Cliente: ${state.cliente}` });
@@ -1169,13 +1193,34 @@
       if (state.servicio !== 'ALL') active.push({ key: 'servicio', label: `Servicio: ${state.servicio}` });
       if (state.responsable !== 'ALL') active.push({ key: 'responsable', label: `Resp.: ${state.responsable}` });
 
+      // Actualizar badge numérico en botón persistente
+      if (active.length > 0) {
+        badgeEl.textContent = active.length;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+
+      // Actualizar línea de resumen compacto para estado colapsado: Cliente / Proyecto / Servicio / Responsable
+      const formatSegment = (val, defaultLabel) => {
+        if (val === 'ALL') {
+          return `<span class="text-[#5C576B] font-medium">${defaultLabel}</span>`;
+        }
+        return `<span class="text-[#201C2D] font-bold bg-[#E4F497]/70 px-1.5 py-0.5 rounded">${val}</span>`;
+      };
+
+      summaryTextEl.innerHTML = [
+        formatSegment(state.cliente, 'Todos los clientes'),
+        formatSegment(state.proyecto, 'Todos los proyectos'),
+        formatSegment(state.servicio, 'Todos los servicios'),
+        formatSegment(state.responsable, 'Todos los responsables')
+      ].join('<span class="mx-1.5 text-[#201C2D]/30 font-bold">/</span>');
+
       if (active.length === 0) {
         container.classList.add('hidden');
         container.innerHTML = '';
-        mobileBadge.textContent = '5 cuentas activas';
       } else {
         container.classList.remove('hidden');
-        mobileBadge.textContent = `${active.length} filtro${active.length > 1 ? 's' : ''}`;
         container.innerHTML = `<span class="text-[#5C576B] font-semibold mr-1">Filtros activos:</span>` +
           active.map(item => `
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201C2D] text-white font-semibold">
@@ -1184,6 +1229,33 @@
             </span>
           `).join('');
       }
+    }
+
+    function applyFiltersCollapseUI() {
+      const bodyEl = document.getElementById('filtersCollapsibleBody');
+      const summaryEl = document.getElementById('collapsedFiltersSummary');
+      const labelEl = document.getElementById('toggleFiltersLabel');
+      const chevronEl = document.getElementById('toggleFiltersChevron');
+      const btnEl = document.getElementById('btnToggleFilters');
+
+      if (state.filtersExpanded) {
+        bodyEl.classList.remove('hidden');
+        summaryEl.classList.add('hidden');
+        labelEl.textContent = 'Ocultar filtros';
+        chevronEl.style.transform = 'rotate(0deg)';
+        btnEl.setAttribute('aria-expanded', 'true');
+      } else {
+        bodyEl.classList.add('hidden');
+        summaryEl.classList.remove('hidden');
+        labelEl.textContent = 'Filtros';
+        chevronEl.style.transform = 'rotate(180deg)';
+        btnEl.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function toggleFiltersPanel() {
+      state.filtersExpanded = !state.filtersExpanded;
+      applyFiltersCollapseUI();
     }
 
     function clearSingleFilter(key) {
@@ -1895,6 +1967,7 @@
     // Inicialización al cargar
     window.addEventListener('DOMContentLoaded', () => {
       populateCascadeSelects();
+      applyFiltersCollapseUI();
       updateDashboard();
     });
   </script>
