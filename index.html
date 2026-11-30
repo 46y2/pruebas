@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outside Co. — Control de Proyectos | Dashboard Inicial</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            outside: {
+              bg: '#FAF9F5',
+              surface: '#FFFFFF',
+              soft: '#F0EFEB',
+              muted: '#EFEDF2',
+              ink: '#201C2D',
+              inkLight: '#5C576B',
+              lilac: '#BFB2EA',
+              lilacDark: '#8E7AD6',
+              lime: '#E4F497',
+              limeDark: '#9BB528',
+            }
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(32, 28, 45, 0.04), 0 1px 4px -1px rgba(32, 28, 45, 0.03)',
+            cardHover: '0 10px 28px -4px rgba(32, 28, 45, 0.08), 0 2px 6px -1px rgba(32, 28, 45, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #201C2D;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Scrollbar sutil y limpio */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F0EFEB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D3CFE0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #BFB2EA;
+    }
+
+    /* Transiciones de barras y curvas */
+    .bar-transition {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .ribbon-path {
+      transition: d 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .ribbon-path:hover {
+      opacity: 0.92;
+      filter: brightness(1.03);
+    }
+
+    /* Select personalizado limpio */
+    select.outside-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23201C2D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 14px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#BFB2EA]/40 selection:text-[#201C2D]">
+
+  <!-- =====================================================================
+       BARRA SUPERIOR FIJA: IDENTIDAD + FILTROS GLOBALES EN CASCADA
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#201C2D]/10">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+        <!-- Marca & Contexto -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#201C2D] text-[#FAF9F5] flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm">
+              OC.
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#201C2D]">Outside Co.</h1>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E4F497] text-[#201C2D]">
+                  Vista Ejecutiva
+                </span>
+              </div>
+              <p class="text-xs text-[#5C576B]">Control de Proyectos & Pipeline Comercial · Noviembre 2026</p>
+            </div>
+          </div>
+
+          <!-- Contador rápido en móvil -->
+          <div id="mobileFilterBadge" class="lg:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EFEDF2] text-[#201C2D]">
+            5 cuentas activas
+          </div>
+        </div>
+
+        <!-- Filtros Globales en Cascada -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- Filtro Cliente -->
+          <div class="relative flex-1 sm:flex-initial min-w-[145px]">
+            <label for="filterCliente" class="sr-only">Cliente</label>
+            <select id="filterCliente" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
+              <option value="ALL">Cliente: Todos</option>
+            </select>
+          </div>
+
+          <!-- Filtro Proyecto (Cascada desde Cliente) -->
+          <div class="relative flex-1 sm:flex-initial min-w-[165px]">
+            <label for="filterProyecto" class="sr-only">Proyecto</label>
+            <select id="filterProyecto" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
+              <option value="ALL">Proyecto: Todos</option>
+            </select>
+          </div>
+
+          <!-- Filtro Servicio -->
+          <div class="relative flex-1 sm:flex-initial min-w-[160px]">
+            <label for="filterServicio" class="sr-only">Servicio</label>
+            <select id="filterServicio" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
+              <option value="ALL">Servicio: Todos</option>
+            </select>
+          </div>
+
+          <!-- Filtro Responsable -->
+          <div class="relative flex-1 sm:flex-initial min-w-[155px]">
+            <label for="filterResponsable" class="sr-only">Responsable</label>
+            <select id="filterResponsable" class="outside-select w-full pl-3 pr-8 py-2 text-xs font-semibold rounded-xl bg-white border border-[#201C2D]/12 text-[#201C2D] hover:border-[#201C2D]/30 focus:outline-none focus:ring-2 focus:ring-[#BFB2EA] transition cursor-pointer">
+              <option value="ALL">Responsable: Todos</option>
+            </select>
+          </div>
+
+          <!-- Botón Limpiar Filtros -->
+          <button id="btnResetFilters" type="button" onclick="resetAllFilters()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#F0EFEB] hover:bg-[#EFEDF2] text-[#201C2D] border border-[#201C2D]/10 transition active:scale-[0.98]"
+            title="Restablecer todos los filtros globales">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Limpiar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Píldoras de estado de filtro activo -->
+      <div id="activeFilterPills" class="hidden mt-2.5 pt-2 border-t border-[#201C2D]/5 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <!-- Generado dinámicamente -->
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DEL DASHBOARD
+  ====================================================================== -->
+  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================================
+         BLOQUE 1: SUPERIOR PRINCIPAL (8/12 Izquierda + 4/12 Derecha)
+    ==================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- COLUMNA IZQUIERDA (8/12): 3 KPIs + PIPELINE ORGÁNICO -->
+      <div class="lg:col-span-8 flex flex-col gap-6">
+
+        <!-- Fila de 3 Tarjetas KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+          <!-- KPI 1: Open Deals -->
+          <div class="bg-white rounded-2xl p-5 border border-[#201C2D]/8 shadow-card hover:shadow-cardHover transition flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#5C576B]">Open Deals</span>
+                <div class="mt-2 flex items-baseline gap-2.5">
+                  <span id="kpiOpenDealsValue" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#201C2D]">$0</span>
+                </div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-[#EFEDF2] flex items-center justify-center text-[#201C2D] shrink-0">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[#F0EFEB] flex items-center justify-between text-xs">
+              <span id="kpiOpenDealsCount" class="font-bold text-[#201C2D] bg-[#E4F497] px-2.5 py-0.5 rounded-full">0 deals activos</span>
+              <span id="kpiOpenDealsAvg" class="text-[#5C576B] font-medium">Ticket prom. $0</span>
+            </div>
+          </div>
+
+          <!-- KPI 2: Leads -->
+          <div class="bg-white rounded-2xl p-5 border border-[#201C2D]/8 shadow-card hover:shadow-cardHover transition flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#5C576B]">Leads Activos</span>
+                <div class="mt-2 flex items-baseline gap-2.5">
+                  <span id="kpiLeadsValue" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#201C2D]">$0</span>
+                </div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-[#BFB2EA]/30 flex items-center justify-center text-[#201C2D] shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[#F0EFEB] flex items-center justify-between text-xs">
+              <span id="kpiLeadsCount" class="font-bold text-[#201C2D] bg-[#EFEDF2] px-2.5 py-0.5 rounded-full">0 leads en curso</span>
+              <span id="kpiLeadsConv" class="text-[#5C576B] font-medium">Conv. est. 68%</span>
+            </div>
+          </div>
+
+          <!-- KPI 3: Revenue $ -->
+          <div class="bg-[#201C2D] text-[#FAF9F5] rounded-2xl p-5 border border-[#201C2D] shadow-card hover:shadow-cardHover transition flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#BFB2EA]">Revenue Cerrado</span>
+                <div class="mt-2 flex items-baseline gap-2.5">
+                  <span id="kpiRevenueValue" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-white">$0</span>
+                </div>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#E4F497] shrink-0">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+              <span id="kpiRevenueDelta" class="inline-flex items-center gap-1 font-bold text-[#201C2D] bg-[#E4F497] px-2.5 py-0.5 rounded-full">
+                +18.4% vs Q3
+              </span>
+              <span id="kpiRevenueCount" class="text-white/75 font-medium">0 cerrados</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta Amplia: Pipeline Visual de Flujo Orgánico (Sankey / Ribbon Horizontal) -->
+        <div class="bg-[#201C2D] text-[#FAF9F5] rounded-2xl p-5 sm:p-6 border border-[#201C2D] shadow-card flex-1 flex flex-col justify-between relative overflow-hidden">
+          <!-- Encabezado Pipeline -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 z-10">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-white tracking-tight">Pipeline Comercial & Conversión</h2>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-[#E4F497]">Flujo Activo</span>
+              </div>
+              <p class="text-xs text-white/65 mt-0.5">Distribución de valor ($) desde captación de Leads hasta Cierre Ganado</p>
+            </div>
+
+            <!-- Leyenda de Temperatura -->
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#E4F497]"></span>
+                <span class="text-white/85 font-medium">Hot (Alta prob.)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#BFB2EA]"></span>
+                <span class="text-white/85 font-medium">Warm (En evaluación)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#645B84]"></span>
+                <span class="text-white/85 font-medium">Exploración</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Métricas de cabecera por columna del flujo -->
+          <div class="grid grid-cols-3 gap-3 mt-5 mb-2 z-10">
+            <!-- Etapa 1 -->
+            <div class="bg-white/[0.04] rounded-xl p-3 border border-white/10">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-white/60">1. Leads Calificados</div>
+              <div id="pipeStage1Total" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">$0</div>
+              <div id="pipeStage1Sub" class="text-[11px] text-[#E4F497] font-medium mt-0.5">0 oportunidades</div>
+            </div>
+            <!-- Etapa 2 -->
+            <div class="bg-white/[0.04] rounded-xl p-3 border border-white/10">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-white/60">2. Propuesta / Deal</span>
+                <span id="pipeConv1to2" class="text-[11px] font-bold text-[#E4F497] bg-[#E4F497]/15 px-1.5 py-0.5 rounded">0%</span>
+              </div>
+              <div id="pipeStage2Total" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">$0</div>
+              <div id="pipeStage2Sub" class="text-[11px] text-[#BFB2EA] font-medium mt-0.5">Lead → Propuesta</div>
+            </div>
+            <!-- Etapa 3 -->
+            <div class="bg-white/[0.04] rounded-xl p-3 border border-white/10">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-white/60">3. Cierre / Ganado</span>
+                <span id="pipeConv2to3" class="text-[11px] font-bold text-[#E4F497] bg-[#E4F497]/15 px-1.5 py-0.5 rounded">0%</span>
+              </div>
+              <div id="pipeStage3Total" class="text-lg sm:text-xl font-extrabold text-[#E4F497] mt-0.5">$0</div>
+              <div id="pipeStage3Sub" class="text-[11px] text-white/75 font-medium mt-0.5">Propuesta → Cierre</div>
+            </div>
+          </div>
+
+          <!-- SVG Sankey / Ribbon Horizontal Orgánico -->
+          <div class="relative w-full h-[210px] sm:h-[230px] mt-1 select-none">
+            <svg id="pipelineSvg" viewBox="0 0 800 220" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="gradHot" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#E4F497" stop-opacity="0.92" />
+                  <stop offset="50%" stop-color="#D4EC6E" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#E4F497" stop-opacity="1" />
+                </linearGradient>
+                <linearGradient id="gradWarm" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#BFB2EA" stop-opacity="0.88" />
+                  <stop offset="50%" stop-color="#A795E2" stop-opacity="0.90" />
+                  <stop offset="100%" stop-color="#BFB2EA" stop-opacity="0.95" />
+                </linearGradient>
+                <linearGradient id="gradCold" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#645B84" stop-opacity="0.85" />
+                  <stop offset="50%" stop-color="#51486E" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#433B5C" stop-opacity="0.90" />
+                </linearGradient>
+              </defs>
+
+              <!-- Líneas guía verticales de etapas -->
+              <line x1="270" y1="8" x2="270" y2="212" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1" />
+              <line x1="540" y1="8" x2="540" y2="212" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1" />
+
+              <!-- Bandas de flujo orgánico (actualizadas vía JS) -->
+              <path id="ribbonCold" class="ribbon-path" fill="url(#gradCold)" d="" />
+              <path id="ribbonWarm" class="ribbon-path" fill="url(#gradWarm)" d="" />
+              <path id="ribbonHot"  class="ribbon-path" fill="url(#gradHot)"  d="" />
+            </svg>
+
+            <!-- Badges flotantes con porcentajes y montos sobre el SVG -->
+            <div id="pipelineBadgesLayer" class="absolute inset-0 pointer-events-none">
+              <!-- Badges Etapa 1 (Izquierda) -->
+              <div id="badgeS1Hot"  class="absolute left-3 px-2 py-0.5 rounded-full bg-[#201C2D]/90 text-[#E4F497] text-[11px] font-bold border border-[#E4F497]/40 shadow-sm transition-all duration-500">0%</div>
+              <div id="badgeS1Warm" class="absolute left-3 px-2 py-0.5 rounded-full bg-[#201C2D]/90 text-[#BFB2EA] text-[11px] font-bold border border-[#BFB2EA]/40 shadow-sm transition-all duration-500">0%</div>
+              <div id="badgeS1Cold" class="absolute left-3 px-2 py-0.5 rounded-full bg-[#201C2D]/90 text-white/90 text-[11px] font-bold border border-white/20 shadow-sm transition-all duration-500">0%</div>
+
+              <!-- Badges Etapa 2 (Centro) -->
+              <div id="badgeS2Hot"  class="absolute left-[35%] px-2 py-0.5 rounded-full bg-[#201C2D]/90 text-[#E4F497] text-[11px] font-bold border border-[#E4F497]/40 shadow-sm transition-all duration-500">0%</div>
+              <div id="badgeS2Warm" class="absolute left-[35%] px-2 py-0.5 rounded-full bg-[#201C2D]/90 text-[#BFB2EA] text-[11px] font-bold border border-[#BFB2EA]/40 shadow-sm transition-all duration-500">0%</div>
+
+              <!-- Badge Etapa 3 (Derecha - Ganado) -->
+              <div id="badgeS3Win"  class="absolute right-3 px-2.5 py-1 rounded-full bg-[#E4F497] text-[#201C2D] text-[11px] font-extrabold shadow-md transition-all duration-500">0% cerrado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA (4/12): TARJETA VERTICAL DE FOLLOW UP -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl p-5 border border-[#201C2D]/8 shadow-card flex flex-col justify-between">
+        <div>
+          <!-- Header Follow Up -->
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-[#201C2D] tracking-tight">Follow Up</h2>
+                <span id="followUpBadgeCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E4F497] text-[#201C2D]">0</span>
+              </div>
+              <p class="text-xs text-[#5C576B] mt-0.5">Próximos compromisos y contactos clave</p>
+            </div>
+
+            <!-- Toggle Vista: Lista vs Calendario -->
+            <div class="inline-flex p-1 rounded-xl bg-[#F0EFEB] border border-[#201C2D]/8" role="group" aria-label="Modo de vista Follow Up">
+              <button id="btnViewList" type="button" onclick="setFollowUpView('list')"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#201C2D] text-white shadow-sm">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                <span>Lista</span>
+              </button>
+              <button id="btnViewCal" type="button" onclick="setFollowUpView('calendar')"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                <span>Calendario</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector de Horizonte: Esta semana vs 15 días -->
+          <div class="mt-4 flex items-center justify-between gap-2 bg-[#FAF9F5] p-1.5 rounded-xl border border-[#201C2D]/8">
+            <button id="btnHorizon7" type="button" onclick="setFollowUpHorizon(7)"
+              class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition bg-white text-[#201C2D] shadow-sm border border-[#201C2D]/8">
+              Esta semana (7d)
+            </button>
+            <button id="btnHorizon15" type="button" onclick="setFollowUpHorizon(15)"
+              class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]">
+              Próximos 15 días
+            </button>
+          </div>
+
+          <!-- CONTENEDOR VISTA LISTA -->
+          <div id="followUpListView" class="mt-4 space-y-2.5 max-h-[430px] overflow-y-auto pr-1">
+            <!-- Renderizado dinámicamente -->
+          </div>
+
+          <!-- CONTENEDOR VISTA CALENDARIO -->
+          <div id="followUpCalendarView" class="hidden mt-4 space-y-3">
+            <!-- Cabecera Mes -->
+            <div class="bg-[#FAF9F5] rounded-xl p-3 border border-[#201C2D]/8">
+              <div class="flex items-center justify-between mb-2.5">
+                <button type="button" onclick="changeCalMonth(-1)" class="p-1.5 rounded-lg hover:bg-[#EFEDF2] text-[#201C2D] transition" aria-label="Mes anterior">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="calMonthLabel" class="text-xs font-bold text-[#201C2D] uppercase tracking-wider">Noviembre 2026</span>
+                <button type="button" onclick="changeCalMonth(1)" class="p-1.5 rounded-lg hover:bg-[#EFEDF2] text-[#201C2D] transition" aria-label="Mes siguiente">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Días de la semana -->
+              <div class="grid grid-cols-7 text-center text-[10px] font-bold text-[#5C576B] mb-1.5">
+                <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+              </div>
+
+              <!-- Grilla de días -->
+              <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center">
+                <!-- Generado vía JS -->
+              </div>
+            </div>
+
+            <!-- Agenda del día seleccionado -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="calSelectedDayTitle" class="text-xs font-bold text-[#201C2D]">Agenda del 30 Nov</span>
+                <span id="calSelectedDayCount" class="text-[11px] font-semibold text-[#5C576B]">0 eventos</span>
+              </div>
+              <div id="calDayAgendaList" class="space-y-2 max-h-[195px] overflow-y-auto pr-1">
+                <!-- Generado vía JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pie de tarjeta Follow Up -->
+        <div class="mt-4 pt-3 border-t border-[#F0EFEB] flex items-center justify-between text-xs text-[#5C576B]">
+          <span>Sincronizado con agenda comercial</span>
+          <button type="button" onclick="triggerQuickToast('Nuevo recordatorio de Follow Up agendado en el tablero.')"
+            class="inline-flex items-center gap-1 font-bold text-[#201C2D] hover:underline">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>Agendar</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================================================================
+         BLOQUE 2: FILA MEDIA (6/12 Activity + 6/12 Detalle de Ventas)
+    ==================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- IZQUIERDA (6/12): ACTIVITY (ÚLTIMA SEMANA) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-[#201C2D]/8 shadow-card flex flex-col justify-between">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-[#201C2D] tracking-tight">Activity · Última Semana</h2>
+              <p class="text-xs text-[#5C576B] mt-0.5">Reuniones, envíos de propuestas y comunicaciones recientes</p>
+            </div>
+            <div id="activitySummaryChips" class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+              <!-- Chips de conteo rápido por tipo -->
+            </div>
+          </div>
+
+          <!-- Lista de actividad -->
+          <div id="activityFeedList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+            <!-- Generado dinámicamente -->
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F0EFEB] flex items-center justify-between text-xs text-[#5C576B]">
+          <span id="activityTotalFooter">Mostrando 0 interacciones de los últimos 7 días</span>
+          <span class="inline-flex items-center gap-1 font-semibold text-[#201C2D]">
+            <span class="w-2 h-2 rounded-full bg-[#9BB528]"></span>
+            Bitácora al día
+          </span>
+        </div>
+      </div>
+
+      <!-- DERECHA (6/12): DETALLE DE VENTAS (X SERVICIO, X ETAPA, X RESPONSABLE) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-[#201C2D]/8 shadow-card flex flex-col justify-between">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base font-bold text-[#201C2D] tracking-tight">Detalle de Ventas & Pipeline</h2>
+              <p class="text-xs text-[#5C576B] mt-0.5">Distribución monetaria ($) según dimensión seleccionada</p>
+            </div>
+
+            <!-- Botones segmentados: Por Servicio | Por Etapa | Por Responsable -->
+            <div class="inline-flex p-1 rounded-xl bg-[#F0EFEB] border border-[#201C2D]/8 self-start sm:self-auto" role="group">
+              <button id="btnSalesServicio" type="button" onclick="setSalesDimension('servicio')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#201C2D] text-white shadow-sm">
+                Por Servicio
+              </button>
+              <button id="btnSalesEtapa" type="button" onclick="setSalesDimension('etapa')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]">
+                Por Etapa
+              </button>
+              <button id="btnSalesResponsable" type="button" onclick="setSalesDimension('responsable')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]">
+                Por Responsable
+              </button>
+            </div>
+          </div>
+
+          <!-- Gráfico de barras horizontales enriquecido -->
+          <div id="salesBreakdownChart" class="space-y-4">
+            <!-- Generado vía JS -->
+          </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t border-[#F0EFEB] flex items-center justify-between text-xs">
+          <span class="text-[#5C576B]">Total cartera filtrada (Deals + Cerrado):</span>
+          <span id="salesDimensionTotal" class="font-extrabold text-[#201C2D] text-sm">$0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         BLOQUE 3: FILA INFERIOR (6/12 Engagement + 6/12 Avance de Proyectos)
+    ==================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- IZQUIERDA (6/12): ENGAGEMENT (DÍAS SIN CONTACTO + CANTIDAD DE CONTACTOS) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-[#201C2D]/8 shadow-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-[#201C2D] tracking-tight">Engagement & Salud de Contacto</h2>
+              <p class="text-xs text-[#5C576B] mt-0.5">Días sin contacto y frecuencia de interacciones por canal</p>
+            </div>
+            <span id="engagementHealthBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E4F497] text-[#201C2D]">
+              Salud Óptima
+            </span>
+          </div>
+
+          <!-- Dos sub-bloques claros: 1) Días sin contacto por canal | 2) Volumen de contactos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            <!-- Sub-bloque A: Días sin contacto -->
+            <div class="bg-[#FAF9F5] rounded-xl p-4 border border-[#201C2D]/8">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-[#201C2D]">Días sin contacto</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-[#5C576B]">Recencia</span>
+              </div>
+              <div id="engagementRecencyList" class="space-y-3">
+                <!-- Mail, WhatsApp, Teléfono -->
+              </div>
+            </div>
+
+            <!-- Sub-bloque B: Cantidad de contactos por canal -->
+            <div class="bg-[#FAF9F5] rounded-xl p-4 border border-[#201C2D]/8 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-[#201C2D]">Contactos realizados</span>
+                  <span id="engagementTotalContacts" class="text-[11px] font-bold text-[#201C2D] bg-[#BFB2EA]/35 px-2 py-0.5 rounded-full">0 total</span>
+                </div>
+                <div id="engagementVolumeChart" class="space-y-3">
+                  <!-- Barras comparativas Mail, WhatsApp, Teléfono -->
+                </div>
+              </div>
+
+              <div class="mt-3 pt-2.5 border-t border-[#201C2D]/8 flex items-center justify-between text-[11px] text-[#5C576B]">
+                <span>Canal predominante:</span>
+                <span id="engagementTopChannel" class="font-bold text-[#201C2D]">WhatsApp</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F0EFEB] flex items-center justify-between text-xs text-[#5C576B]">
+          <span>Umbral de alerta: &gt; 7 días sin toque directo</span>
+          <span id="engagementLastTouchNote" class="font-semibold text-[#201C2D]">Último contacto hace 1 día</span>
+        </div>
+      </div>
+
+      <!-- DERECHA (6/12): AVANCE DE PROYECTOS / METAS (TRACKER DE 5 ETAPAS) -->
+      <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-[#201C2D]/8 shadow-card flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-[#201C2D] tracking-tight">Avance de Proyectos & Framework</h2>
+              <p id="progressSubtitle" class="text-xs text-[#5C576B] mt-0.5">Progreso consolidado de hitos en cartera activa</p>
+            </div>
+            <div class="text-right">
+              <span id="progressPercentBig" class="text-2xl font-extrabold text-[#201C2D]">0%</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-wider text-[#5C576B]">Avance Global</span>
+            </div>
+          </div>
+
+          <!-- Callout de Hito Actual Destacado (inspirado en referencia visual) -->
+          <div class="bg-[#FAF9F5] rounded-xl p-3.5 border border-[#201C2D]/10 mb-5 relative">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-[#201C2D] text-[#E4F497] flex items-center justify-center shrink-0">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                </span>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#5C576B]">Hito en curso</span>
+                  <div id="progressCurrentMilestone" class="text-xs sm:text-sm font-bold text-[#201C2D]">
+                    Etapa 3 · Propuesta & Validación Ejecutiva
+                  </div>
+                </div>
+              </div>
+              <span id="progressNextDeadline" class="self-start sm:self-center text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#BFB2EA]/35 text-[#201C2D]">
+                Próx. hito: 04 Dic
+              </span>
+            </div>
+          </div>
+
+          <!-- Tracker Visual de 5 Etapas del Framework Outside Co. -->
+          <div class="relative pt-1 pb-2">
+            <!-- Barra continua de fondo + barra rellena -->
+            <div class="relative h-11 rounded-full bg-[#F0EFEB] border border-[#201C2D]/8 p-1.5 flex items-center justify-between overflow-hidden">
+              <!-- Relleno progresivo con degradado Outside Co. -->
+              <div id="progressTrackFill"
+                class="absolute left-1.5 top-1.5 bottom-1.5 rounded-full bg-gradient-to-r from-[#201C2D] via-[#4C426B] to-[#9BB528] transition-all duration-500"
+                style="width: 60%;">
+              </div>
+
+              <!-- 5 Nodos Numerados -->
+              <div id="progressNodesContainer" class="relative z-10 w-full flex items-center justify-between px-1">
+                <!-- Generado dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Etiquetas debajo de cada nodo -->
+            <div id="progressLabelsContainer" class="grid grid-cols-5 gap-1 mt-2.5 text-center">
+              <!-- Generado dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip / Próximo paso accionable inferior -->
+        <div class="mt-4 pt-3 border-t border-[#F0EFEB] flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-[#201C2D] min-w-0">
+            <span class="w-5 h-5 rounded-full bg-[#E4F497] flex items-center justify-center shrink-0 text-[#201C2D]">
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </span>
+            <span id="progressActionableTip" class="font-medium truncate">
+              Próximo paso: Validar matriz de beneficios con contraparte.
+            </span>
+          </div>
+          <span id="progressStageFraction" class="font-bold text-[#5C576B] shrink-0">3 / 5 etapas</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Notificación Toast limpia (sin alert()) -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-2.5 bg-[#201C2D] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-white/10">
+      <span class="w-2 h-2 rounded-full bg-[#E4F497]"></span>
+      <span id="toastMessage">Acción registrada</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       LÓGICA DE DATOS MOCKUP Y ACTUALIZACIÓN REACTIVA DE DASHBOARD
+  ====================================================================== -->
+  <script>
+    // ---------------------------------------------------------------------
+    // 1. DATASET MOCKUP REALISTA DE OUTSIDE CO. (Cartera acotada y presente)
+    // ---------------------------------------------------------------------
+    const DEALS_DATA = [
+      {
+        id: 'D-01',
+        cliente: 'CD UC',
+        proyecto: 'Programa Socios & Lealtad Cruzados',
+        servicio: 'Estrategia de Lealtad',
+        responsable: 'Ricardo Herrera',
+        status: 'open_deal', // 'lead' | 'open_deal' | 'won'
+        temp: 'hot',         // 'hot' | 'warm' | 'cold'
+        amount: 28500000,
+        stageIndex: 3,       // 1..5 del framework Outside Co.
+        stageName: 'Propuesta / Validación',
+        nextMilestone: 'Presentación directorio modelo puntos y tiers',
+        deadline: '04 Dic',
+        actionTip: 'Cerrar feedback de Gerencia Comercial CD UC antes del jueves.'
+      },
+      {
+        id: 'D-02',
+        cliente: 'Club Metro / Metro MUV',
+        proyecto: 'Ecosistema Beneficios Metro MUV',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        status: 'won',
+        temp: 'hot',
+        amount: 34000000,
+        stageIndex: 4,
+        stageName: 'Activate / Implementación',
+        nextMilestone: 'Lanzamiento piloto comercios aliados Línea 1',
+        deadline: '10 Dic',
+        actionTip: 'Aprobar piezas gráficas de onboarding para usuarios Metro MUV.'
+      },
+      {
+        id: 'D-03',
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Experiencia VIP & Fast Track Loyalty',
+        servicio: 'Retención & Data',
+        responsable: 'Camila Soto',
+        status: 'open_deal',
+        temp: 'hot',
+        amount: 42000000,
+        stageIndex: 3,
+        stageName: 'Propuesta / Validación',
+        nextMilestone: 'Validación técnica integración pasajeros frecuentes',
+        deadline: '06 Dic',
+        actionTip: 'Enviar anexo de arquitectura de datos y estimación de flujo.'
+      },
+      {
+        id: 'D-04',
+        cliente: 'Iplacex',
+        proyecto: 'Modelo Retención Estudiantil 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        status: 'lead',
+        temp: 'warm',
+        amount: 19500000,
+        stageIndex: 2,
+        stageName: 'Design / Solución',
+        nextMilestone: 'Workshop diagnóstico deserción primer año',
+        deadline: '08 Dic',
+        actionTip: 'Confirmar asistencia de Vicerrectoría Académica al workshop.'
+      },
+      {
+        id: 'D-05',
+        cliente: 'Gimnasio Welness',
+        proyecto: 'Reestructuración Membresías & Churn',
+        servicio: 'Consultoría Financiera',
+        responsable: 'Camila Soto',
+        status: 'won',
+        temp: 'hot',
+        amount: 16800000,
+        stageIndex: 5,
+        stageName: 'Measure / Cierre',
+        nextMilestone: 'Entrega reporte impacto LTV y cierre de fase',
+        deadline: '02 Dic',
+        actionTip: 'Agendar reunión de cierre ejecutivo y propuesta Fase 2.'
+      },
+      {
+        id: 'D-06',
+        cliente: 'CD UC',
+        proyecto: 'Analítica Predictiva Abonados 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        status: 'lead',
+        temp: 'cold',
+        amount: 14200000,
+        stageIndex: 1,
+        stageName: 'Know / Diagnóstico',
+        nextMilestone: 'Levantamiento inicial bases históricas',
+        deadline: '12 Dic',
+        actionTip: 'Solicitar muestra anonimizada de renovación de abonos.'
+      },
+      {
+        id: 'D-07',
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Suscripción Corporativa Salones',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        status: 'open_deal',
+        temp: 'warm',
+        amount: 24000000,
+        stageIndex: 2,
+        stageName: 'Design / Solución',
+        nextMilestone: 'Modelamiento financiero planes B2B aerolíneas',
+        deadline: '11 Dic',
+        actionTip: 'Revisar sensibilidad de tarifa mensual con área comercial.'
+      }
+    ];
+
+    // Follow Ups (Fecha base referencia: 30 de Noviembre 2026)
+    const FOLLOWUPS_DATA = [
+      {
+        id: 'FU-1',
+        date: '2026-11-30',
+        dayLabel: 'Hoy · 16:30',
+        cliente: 'CD UC',
+        proyecto: 'Programa Socios & Lealtad Cruzados',
+        servicio: 'Estrategia de Lealtad',
+        responsable: 'Ricardo Herrera',
+        motivo: 'Revisión ajustes propuesta económica con Gerencia',
+        channel: 'reunion',
+        daysOut: 0,
+        urgent: true
+      },
+      {
+        id: 'FU-2',
+        date: '2026-12-01',
+        dayLabel: 'Mañana · 10:00',
+        cliente: 'Gimnasio Welness',
+        proyecto: 'Reestructuración Membresías & Churn',
+        servicio: 'Consultoría Financiera',
+        responsable: 'Camila Soto',
+        motivo: 'Envío de modelo financiero final y métricas de retención',
+        channel: 'mail',
+        daysOut: 1,
+        urgent: true
+      },
+      {
+        id: 'FU-3',
+        date: '2026-12-02',
+        dayLabel: 'Mié 02 Dic · 11:30',
+        cliente: 'Club Metro / Metro MUV',
+        proyecto: 'Ecosistema Beneficios Metro MUV',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        motivo: 'Confirmación alianzas gastronómicas por WhatsApp',
+        channel: 'whatsapp',
+        daysOut: 2,
+        urgent: false
+      },
+      {
+        id: 'FU-4',
+        date: '2026-12-04',
+        dayLabel: 'Vie 04 Dic · 15:00',
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Experiencia VIP & Fast Track Loyalty',
+        servicio: 'Retención & Data',
+        responsable: 'Camila Soto',
+        motivo: 'Llamada seguimiento validación TI y flujo pasajeros',
+        channel: 'telefono',
+        daysOut: 4,
+        urgent: false
+      },
+      {
+        id: 'FU-5',
+        date: '2026-12-06',
+        dayLabel: 'Dom 06 Dic · 18:00',
+        cliente: 'Iplacex',
+        proyecto: 'Modelo Retención Estudiantil 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        motivo: 'Envío pre-read para workshop de diagnóstico',
+        channel: 'mail',
+        daysOut: 6,
+        urgent: false
+      },
+      {
+        id: 'FU-6',
+        date: '2026-12-09',
+        dayLabel: 'Mié 09 Dic · 10:30',
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Suscripción Corporativa Salones',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        motivo: 'Sesión de trabajo pricing B2B y tiers corporativos',
+        channel: 'reunion',
+        daysOut: 9,
+        urgent: false
+      },
+      {
+        id: 'FU-7',
+        date: '2026-12-12',
+        dayLabel: 'Sáb 12 Dic · 12:00',
+        cliente: 'CD UC',
+        proyecto: 'Analítica Predictiva Abonados 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        motivo: 'Check-in recepción base histórica de socios',
+        channel: 'whatsapp',
+        daysOut: 12,
+        urgent: false
+      },
+      {
+        id: 'FU-8',
+        date: '2026-12-14',
+        dayLabel: 'Lun 14 Dic · 16:00',
+        cliente: 'Club Metro / Metro MUV',
+        proyecto: 'Ecosistema Beneficios Metro MUV',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        motivo: 'Comité ejecutivo de seguimiento post-piloto',
+        channel: 'reunion',
+        daysOut: 14,
+        urgent: false
+      }
+    ];
+
+    // Actividad de la última semana
+    const ACTIVITY_DATA = [
+      {
+        id: 'ACT-1',
+        cliente: 'CD UC',
+        proyecto: 'Programa Socios & Lealtad Cruzados',
+        servicio: 'Estrategia de Lealtad',
+        responsable: 'Ricardo Herrera',
+        type: 'envio',
+        title: 'Envío Propuesta Comercial v2 + Benchmark Clubes',
+        detail: 'Documento PDF y simulación de puntos enviado a Subgerencia Marketing.',
+        timeAgo: 'Hace 3 horas',
+        daysAgo: 0
+      },
+      {
+        id: 'ACT-2',
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Experiencia VIP & Fast Track Loyalty',
+        servicio: 'Retención & Data',
+        responsable: 'Camila Soto',
+        type: 'reunion',
+        title: 'Reunión de alineamiento con Operaciones & TI',
+        detail: 'Se validaron los puntos de contacto en embarque nacional e internacional.',
+        timeAgo: 'Ayer · 17:15',
+        daysAgo: 1
+      },
+      {
+        id: 'ACT-3',
+        cliente: 'Club Metro / Metro MUV',
+        proyecto: 'Ecosistema Beneficios Metro MUV',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        type: 'whatsapp',
+        title: 'Coordinación rápida con Product Owner Metro MUV',
+        detail: 'Confirmación de flujo de canje QR en estaciones intermodales.',
+        timeAgo: 'Hace 2 días',
+        daysAgo: 2
+      },
+      {
+        id: 'ACT-4',
+        cliente: 'Iplacex',
+        proyecto: 'Modelo Retención Estudiantil 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        type: 'telefono',
+        title: 'Llamada de alcance con Dirección de Permanencia',
+        detail: 'Definición de cohortes críticas de primer semestre para análisis.',
+        timeAgo: 'Hace 3 días',
+        daysAgo: 3
+      },
+      {
+        id: 'ACT-5',
+        cliente: 'Gimnasio Welness',
+        proyecto: 'Reestructuración Membresías & Churn',
+        servicio: 'Consultoría Financiera',
+        responsable: 'Camila Soto',
+        type: 'mail',
+        title: 'Correo con matriz de elasticidad de precios',
+        detail: 'Enviado análisis de congelamiento de planes y recuperabilidad.',
+        timeAgo: 'Hace 4 días',
+        daysAgo: 4
+      },
+      {
+        id: 'ACT-6',
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Suscripción Corporativa Salones',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        type: 'envio',
+        title: 'Envío de caso de negocio preliminar B2B',
+        detail: 'Proyección de ingresos recurrentes a 18 meses.',
+        timeAgo: 'Hace 5 días',
+        daysAgo: 5
+      }
+    ];
+
+    // Datos de Engagement por cuenta/proyecto (días sin contacto y cantidad en período)
+    const ENGAGEMENT_DATA = [
+      {
+        cliente: 'CD UC',
+        proyecto: 'Programa Socios & Lealtad Cruzados',
+        servicio: 'Estrategia de Lealtad',
+        responsable: 'Ricardo Herrera',
+        daysSince: { mail: 1, whatsapp: 2, telefono: 4 },
+        counts:    { mail: 9, whatsapp: 14, telefono: 5 }
+      },
+      {
+        cliente: 'Club Metro / Metro MUV',
+        proyecto: 'Ecosistema Beneficios Metro MUV',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        daysSince: { mail: 3, whatsapp: 1, telefono: 6 },
+        counts:    { mail: 7, whatsapp: 18, telefono: 4 }
+      },
+      {
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Experiencia VIP & Fast Track Loyalty',
+        servicio: 'Retención & Data',
+        responsable: 'Camila Soto',
+        daysSince: { mail: 2, whatsapp: 4, telefono: 3 },
+        counts:    { mail: 11, whatsapp: 8, telefono: 6 }
+      },
+      {
+        cliente: 'Iplacex',
+        proyecto: 'Modelo Retención Estudiantil 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        daysSince: { mail: 5, whatsapp: 8, telefono: 3 },
+        counts:    { mail: 5, whatsapp: 4, telefono: 4 }
+      },
+      {
+        cliente: 'Gimnasio Welness',
+        proyecto: 'Reestructuración Membresías & Churn',
+        servicio: 'Consultoría Financiera',
+        responsable: 'Camila Soto',
+        daysSince: { mail: 2, whatsapp: 3, telefono: 5 },
+        counts:    { mail: 8, whatsapp: 9, telefono: 3 }
+      },
+      {
+        cliente: 'CD UC',
+        proyecto: 'Analítica Predictiva Abonados 2027',
+        servicio: 'Retención & Data',
+        responsable: 'Matías Valdés',
+        daysSince: { mail: 6, whatsapp: 9, telefono: 8 },
+        counts:    { mail: 3, whatsapp: 2, telefono: 1 }
+      },
+      {
+        cliente: 'Aeropuerto de Santiago Pudahuel',
+        proyecto: 'Suscripción Corporativa Salones',
+        servicio: 'Suscripciones',
+        responsable: 'Ricardo Herrera',
+        daysSince: { mail: 4, whatsapp: 5, telefono: 7 },
+        counts:    { mail: 6, whatsapp: 5, telefono: 2 }
+      }
+    ];
+
+    // Etapas oficiales del Framework Outside Co.
+    const OUTSIDE_STAGES = [
+      { num: 1, short: 'Know', full: 'Diagnóstico' },
+      { num: 2, short: 'Design', full: 'Solución' },
+      { num: 3, short: 'Propuesta', full: 'Validación' },
+      { num: 4, short: 'Activate', full: 'Implementación' },
+      { num: 5, short: 'Measure', full: 'Cierre' }
+    ];
+
+    // ---------------------------------------------------------------------
+    // 2. ESTADO GLOBAL DE FILTROS Y CONTROLES DE UI
+    // ---------------------------------------------------------------------
+    const state = {
+      cliente: 'ALL',
+      proyecto: 'ALL',
+      servicio: 'ALL',
+      responsable: 'ALL',
+      followUpView: 'list',      // 'list' | 'calendar'
+      followUpHorizon: 7,        // 7 | 15
+      salesDimension: 'servicio', // 'servicio' | 'etapa' | 'responsable'
+      calYear: 2026,
+      calMonth: 10,              // 0-indexed: 10 = Noviembre 2026
+      selectedCalDate: '2026-11-30'
+    };
+
+    // ---------------------------------------------------------------------
+    // 3. UTILIDADES DE FORMATO E ICONOGRAFÍA
+    // ---------------------------------------------------------------------
+    function formatCLP(value) {
+      if (!value || isNaN(value)) return '$0';
+      if (value >= 1000000) {
+        const millions = value / 1000000;
+        const formatted = Number.isInteger(millions) ? millions.toString() : millions.toFixed(1).replace('.', ',');
+        return `$${formatted}M`;
+      }
+      return '$' + Math.round(value).toLocaleString('es-CL');
+    }
+
+    function formatFullCLP(value) {
+      return '$' + Math.round(value || 0).toLocaleString('es-CL');
+    }
+
+    function getChannelMeta(type) {
+      const map = {
+        mail: {
+          label: 'Correo',
+          icon: 'mail',
+          bg: 'bg-[#BFB2EA]/30',
+          text: 'text-[#201C2D]',
+          border: 'border-[#BFB2EA]/50'
+        },
+        whatsapp: {
+          label: 'WhatsApp',
+          icon: 'message-circle',
+          bg: 'bg-[#E4F497]',
+          text: 'text-[#201C2D]',
+          border: 'border-[#9BB528]/40'
+        },
+        telefono: {
+          label: 'Teléfono',
+          icon: 'phone',
+          bg: 'bg-[#EFEDF2]',
+          text: 'text-[#201C2D]',
+          border: 'border-[#201C2D]/15'
+        },
+        reunion: {
+          label: 'Reunión',
+          icon: 'video',
+          bg: 'bg-[#201C2D]',
+          text: 'text-[#E4F497]',
+          border: 'border-[#201C2D]'
+        },
+        envio: {
+          label: 'Envío',
+          icon: 'send',
+          bg: 'bg-[#F0EFEB]',
+          text: 'text-[#201C2D]',
+          border: 'border-[#201C2D]/20'
+        }
+      };
+      return map[type] || map.mail;
+    }
+
+    // ---------------------------------------------------------------------
+    // 4. FILTROS GLOBALES EN CASCADA
+    // ---------------------------------------------------------------------
+    function populateCascadeSelects() {
+      const selCliente = document.getElementById('filterCliente');
+      const selProyecto = document.getElementById('filterProyecto');
+      const selServicio = document.getElementById('filterServicio');
+      const selResponsable = document.getElementById('filterResponsable');
+
+      // Clientes únicos (siempre todos disponibles)
+      const clientes = [...new Set(DEALS_DATA.map(d => d.cliente))];
+      selCliente.innerHTML = `<option value="ALL">Cliente: Todos (${clientes.length})</option>` +
+        clientes.map(c => `<option value="${c}" ${state.cliente === c ? 'selected' : ''}>${c}</option>`).join('');
+
+      // Proyectos en cascada según Cliente seleccionado
+      const dealsForProj = state.cliente === 'ALL'
+        ? DEALS_DATA
+        : DEALS_DATA.filter(d => d.cliente === state.cliente);
+      const proyectos = [...new Set(dealsForProj.map(d => d.proyecto))];
+
+      if (state.proyecto !== 'ALL' && !proyectos.includes(state.proyecto)) {
+        state.proyecto = 'ALL';
+      }
+      selProyecto.innerHTML = `<option value="ALL">Proyecto: Todos (${proyectos.length})</option>` +
+        proyectos.map(p => `<option value="${p}" ${state.proyecto === p ? 'selected' : ''}>${p}</option>`).join('');
+
+      // Servicios en cascada según Cliente + Proyecto
+      const dealsForServ = dealsForProj.filter(d => state.proyecto === 'ALL' || d.proyecto === state.proyecto);
+      const servicios = [...new Set(dealsForServ.map(d => d.servicio))];
+
+      if (state.servicio !== 'ALL' && !servicios.includes(state.servicio)) {
+        state.servicio = 'ALL';
+      }
+      selServicio.innerHTML = `<option value="ALL">Servicio: Todos (${servicios.length})</option>` +
+        servicios.map(s => `<option value="${s}" ${state.servicio === s ? 'selected' : ''}>${s}</option>`).join('');
+
+      // Responsables en cascada según Cliente + Proyecto + Servicio
+      const dealsForResp = dealsForServ.filter(d => state.servicio === 'ALL' || d.servicio === state.servicio);
+      const responsables = [...new Set(dealsForResp.map(d => d.responsable))];
+
+      if (state.responsable !== 'ALL' && !responsables.includes(state.responsable)) {
+        state.responsable = 'ALL';
+      }
+      selResponsable.innerHTML = `<option value="ALL">Responsable: Todos (${responsables.length})</option>` +
+        responsables.map(r => `<option value="${r}" ${state.responsable === r ? 'selected' : ''}>${r}</option>`).join('');
+
+      renderActiveFilterPills();
+    }
+
+    function renderActiveFilterPills() {
+      const container = document.getElementById('activeFilterPills');
+      const mobileBadge = document.getElementById('mobileFilterBadge');
+      const active = [];
+
+      if (state.cliente !== 'ALL') active.push({ key: 'cliente', label: `Cliente: ${state.cliente}` });
+      if (state.proyecto !== 'ALL') active.push({ key: 'proyecto', label: `Proyecto: ${state.proyecto}` });
+      if (state.servicio !== 'ALL') active.push({ key: 'servicio', label: `Servicio: ${state.servicio}` });
+      if (state.responsable !== 'ALL') active.push({ key: 'responsable', label: `Resp.: ${state.responsable}` });
+
+      if (active.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        mobileBadge.textContent = '5 cuentas activas';
+      } else {
+        container.classList.remove('hidden');
+        mobileBadge.textContent = `${active.length} filtro${active.length > 1 ? 's' : ''}`;
+        container.innerHTML = `<span class="text-[#5C576B] font-semibold mr-1">Filtros activos:</span>` +
+          active.map(item => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#201C2D] text-white font-semibold">
+              ${item.label}
+              <button type="button" onclick="clearSingleFilter('${item.key}')" class="hover:text-[#E4F497] ml-0.5" aria-label="Quitar filtro">×</button>
+            </span>
+          `).join('');
+      }
+    }
+
+    function clearSingleFilter(key) {
+      state[key] = 'ALL';
+      populateCascadeSelects();
+      updateDashboard();
+    }
+
+    function resetAllFilters() {
+      state.cliente = 'ALL';
+      state.proyecto = 'ALL';
+      state.servicio = 'ALL';
+      state.responsable = 'ALL';
+      populateCascadeSelects();
+      updateDashboard();
+      triggerQuickToast('Filtros globales restablecidos.');
+    }
+
+    function matchesFilters(item) {
+      if (state.cliente !== 'ALL' && item.cliente !== state.cliente) return false;
+      if (state.proyecto !== 'ALL' && item.proyecto !== state.proyecto) return false;
+      if (state.servicio !== 'ALL' && item.servicio !== state.servicio) return false;
+      if (state.responsable !== 'ALL' && item.responsable !== state.responsable) return false;
+      return true;
+    }
+
+    // ---------------------------------------------------------------------
+    // 5. RENDERIZADO DE KPIs + PIPELINE ORGÁNICO (SANKEY / RIBBON)
+    // ---------------------------------------------------------------------
+    function renderKPIsAndPipeline(filteredDeals) {
+      const openDeals = filteredDeals.filter(d => d.status === 'open_deal');
+      const leads     = filteredDeals.filter(d => d.status === 'lead');
+      const wonDeals  = filteredDeals.filter(d => d.status === 'won');
+
+      const openVal = openDeals.reduce((acc, d) => acc + d.amount, 0);
+      const leadVal = leads.reduce((acc, d) => acc + d.amount, 0);
+      const wonVal  = wonDeals.reduce((acc, d) => acc + d.amount, 0);
+
+      // KPI 1: Open Deals
+      document.getElementById('kpiOpenDealsValue').textContent = formatCLP(openVal);
+      document.getElementById('kpiOpenDealsCount').textContent = `${openDeals.length} deal${openDeals.length === 1 ? '' : 's'} activo${openDeals.length === 1 ? '' : 's'}`;
+      const avgOpen = openDeals.length ? openVal / openDeals.length : 0;
+      document.getElementById('kpiOpenDealsAvg').textContent = `Prom. ${formatCLP(avgOpen)}`;
+
+      // KPI 2: Leads
+      document.getElementById('kpiLeadsValue').textContent = formatCLP(leadVal);
+      document.getElementById('kpiLeadsCount').textContent = `${leads.length} lead${leads.length === 1 ? '' : 's'} en curso`;
+      const convEst = filteredDeals.length ? Math.round(((openDeals.length + wonDeals.length) / filteredDeals.length) * 100) : 0;
+      document.getElementById('kpiLeadsConv').textContent = `Avance embudo ${convEst}%`;
+
+      // KPI 3: Revenue
+      document.getElementById('kpiRevenueValue').textContent = formatCLP(wonVal);
+      document.getElementById('kpiRevenueCount').textContent = `${wonDeals.length} cierre${wonDeals.length === 1 ? '' : 's'} ganado${wonDeals.length === 1 ? '' : 's'}`;
+
+      // Cálculos para el Pipeline Acumulado (Embudo de flujo continuo)
+      // Etapa 1 (Entrada total embudo: Leads + Open Deals + Won)
+      const stage1Total = leadVal + openVal + wonVal;
+      // Etapa 2 (Propuesta / Oportunidad: Open Deals + Won)
+      const stage2Total = openVal + wonVal;
+      // Etapa 3 (Cierre / Ganado: Won)
+      const stage3Total = wonVal;
+
+      document.getElementById('pipeStage1Total').textContent = formatCLP(stage1Total);
+      document.getElementById('pipeStage1Sub').textContent = `${filteredDeals.length} oportunidades totales`;
+
+      const conv1to2 = stage1Total > 0 ? Math.round((stage2Total / stage1Total) * 100) : 0;
+      document.getElementById('pipeStage2Total').textContent = formatCLP(stage2Total);
+      document.getElementById('pipeConv1to2').textContent = `${conv1to2}% conv.`;
+
+      const conv2to3 = stage2Total > 0 ? Math.round((stage3Total / stage2Total) * 100) : 0;
+      document.getElementById('pipeStage3Total').textContent = formatCLP(stage3Total);
+      document.getElementById('pipeConv2to3').textContent = `${conv2to3}% cierre`;
+
+      // Segmentación por Temperatura (Hot, Warm, Cold/Exploración)
+      const hotVal  = filteredDeals.filter(d => d.temp === 'hot').reduce((a, b) => a + b.amount, 0);
+      const warmVal = filteredDeals.filter(d => d.temp === 'warm').reduce((a, b) => a + b.amount, 0);
+      const coldVal = filteredDeals.filter(d => d.temp === 'cold').reduce((a, b) => a + b.amount, 0);
+
+      const safeTotal = Math.max(stage1Total, 1);
+      const pctHot  = Math.round((hotVal / safeTotal) * 100);
+      const pctWarm = Math.round((warmVal / safeTotal) * 100);
+      const pctCold = Math.max(0, 100 - pctHot - pctWarm);
+
+      // Alturas proporcionales en el SVG (viewBox 800 x 220)
+      const maxH = 185;
+      const startY = 18;
+      const totalH1 = stage1Total > 0 ? maxH : 24;
+
+      const h1Hot  = Math.max(stage1Total > 0 ? (pctHot / 100) * totalH1 : 8, hotVal > 0 ? 22 : 6);
+      const h1Warm = Math.max(stage1Total > 0 ? (pctWarm / 100) * totalH1 : 8, warmVal > 0 ? 22 : 6);
+      const h1Cold = Math.max(stage1Total > 0 ? (pctCold / 100) * totalH1 : 8, coldVal > 0 ? 22 : 6);
+
+      // Etapa 2 (Propuesta: se estrecha según conv1to2)
+      const ratio2 = stage1Total > 0 ? Math.max(0.32, stage2Total / stage1Total) : 0.3;
+      const h2Hot  = Math.max(18, h1Hot * Math.min(1, ratio2 * 1.15));
+      const h2Warm = Math.max(14, h1Warm * Math.min(1, ratio2 * 0.95));
+      const h2Cold = Math.max(6,  h1Cold * 0.35);
+
+      // Etapa 3 (Cierre: converge en banda limpia de ganados)
+      const ratio3 = stage1Total > 0 ? Math.max(0.14, stage3Total / stage1Total) : 0.14;
+      const h3Hot  = Math.max(14, totalH1 * ratio3 * 0.82);
+      const h3Warm = Math.max(6,  totalH1 * ratio3 * 0.18);
+      const h3Cold = 2;
+
+      // Coordenadas X de columnas
+      const x0 = 0, x1 = 270, x2 = 540, x3 = 800;
+
+      // Posiciones Y apiladas en x0
+      const y0HotTop  = startY;
+      const y0HotBot  = y0HotTop + h1Hot;
+      const y0WarmTop = y0HotBot;
+      const y0WarmBot = y0WarmTop + h1Warm;
+      const y0ColdTop = y0WarmBot;
+      const y0ColdBot = y0ColdTop + h1Cold;
+
+      // Posiciones Y centradas en x1 (270)
+      const sumH2 = h2Hot + h2Warm + h2Cold;
+      const y1HotTop  = 110 - sumH2 / 2;
+      const y1HotBot  = y1HotTop + h2Hot;
+      const y1WarmTop = y1HotBot;
+      const y1WarmBot = y1WarmTop + h2Warm;
+      const y1ColdTop = y1WarmBot;
+      const y1ColdBot = y1ColdTop + h2Cold;
+
+      // Posiciones Y centradas en x2 (540) y x3 (800)
+      const sumH3 = h3Hot + h3Warm + h3Cold;
+      const y2HotTop  = 110 - sumH3 / 2;
+      const y2HotBot  = y2HotTop + h3Hot;
+      const y2WarmTop = y2HotBot;
+      const y2WarmBot = y2WarmTop + h3Warm;
+      const y2ColdTop = y2WarmBot;
+      const y2ColdBot = y2ColdTop + h3Cold;
+
+      function buildRibbonPath(yaTop, yaBot, ybTop, ybBot, ycTop, ycBot) {
+        const c1 = (x0 + x1) / 2;
+        const c2 = (x1 + x2) / 2;
+        return `
+          M ${x0} ${yaTop}
+          C ${c1} ${yaTop}, ${c1} ${ybTop}, ${x1} ${ybTop}
+          C ${c2} ${ybTop}, ${c2} ${ycTop}, ${x2} ${ycTop}
+          L ${x3} ${ycTop}
+          L ${x3} ${ycBot}
+          L ${x2} ${ycBot}
+          C ${c2} ${ycBot}, ${c2} ${ybBot}, ${x1} ${ybBot}
+          C ${c1} ${ybBot}, ${c1} ${yaBot}, ${x0} ${yaBot}
+          Z
+        `;
+      }
+
+      document.getElementById('ribbonHot').setAttribute('d', buildRibbonPath(y0HotTop, y0HotBot, y1HotTop, y1HotBot, y2HotTop, y2HotBot));
+      document.getElementById('ribbonWarm').setAttribute('d', buildRibbonPath(y0WarmTop, y0WarmBot, y1WarmTop, y1WarmBot, y2WarmTop, y2WarmBot));
+      document.getElementById('ribbonCold').setAttribute('d', buildRibbonPath(y0ColdTop, y0ColdBot, y1ColdTop, y1ColdBot, y2ColdTop, y2ColdBot));
+
+      // Posicionar badges porcentuales sobre las bandas
+      const toPctTop = (yMid) => `${Math.min(84, Math.max(6, (yMid / 220) * 100 - 5))}%`;
+
+      const b1Hot  = document.getElementById('badgeS1Hot');
+      const b1Warm = document.getElementById('badgeS1Warm');
+      const b1Cold = document.getElementById('badgeS1Cold');
+
+      b1Hot.style.top = toPctTop((y0HotTop + y0HotBot) / 2);
+      b1Hot.textContent = `${pctHot}% · ${formatCLP(hotVal)}`;
+
+      b1Warm.style.top = toPctTop((y0WarmTop + y0WarmBot) / 2);
+      b1Warm.textContent = `${pctWarm}% · ${formatCLP(warmVal)}`;
+
+      b1Cold.style.top = toPctTop((y0ColdTop + y0ColdBot) / 2);
+      b1Cold.textContent = `${pctCold}% · ${formatCLP(coldVal)}`;
+
+      const b2Hot  = document.getElementById('badgeS2Hot');
+      const b2Warm = document.getElementById('badgeS2Warm');
+      const s2HotPct  = stage2Total > 0 ? Math.round((openDeals.filter(d => d.temp === 'hot').reduce((a,b)=>a+b.amount,0) + wonVal) / stage2Total * 100) : 0;
+      const s2WarmPct = Math.max(0, 100 - s2HotPct);
+
+      b2Hot.style.top = toPctTop((y1HotTop + y1HotBot) / 2);
+      b2Hot.textContent = `${s2HotPct}% Hot`;
+
+      b2Warm.style.top = toPctTop((y1WarmTop + y1WarmBot) / 2);
+      b2Warm.textContent = `${s2WarmPct}% Warm`;
+
+      const b3Win = document.getElementById('badgeS3Win');
+      b3Win.style.top = toPctTop((y2HotTop + y2ColdBot) / 2);
+      b3Win.textContent = `${formatCLP(stage3Total)} Ganado`;
+    }
+
+    // ---------------------------------------------------------------------
+    // 6. FOLLOW UP (HORIZONTE 7D/15D + VISTA LISTA / CALENDARIO)
+    // ---------------------------------------------------------------------
+    function setFollowUpView(view) {
+      state.followUpView = view;
+      const btnList = document.getElementById('btnViewList');
+      const btnCal  = document.getElementById('btnViewCal');
+      const listEl  = document.getElementById('followUpListView');
+      const calEl   = document.getElementById('followUpCalendarView');
+
+      if (view === 'list') {
+        btnList.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#201C2D] text-white shadow-sm';
+        btnCal.className  = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]';
+        listEl.classList.remove('hidden');
+        calEl.classList.add('hidden');
+      } else {
+        btnCal.className  = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#201C2D] text-white shadow-sm';
+        btnList.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]';
+        calEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+      }
+      renderFollowUps();
+    }
+
+    function setFollowUpHorizon(days) {
+      state.followUpHorizon = days;
+      const b7  = document.getElementById('btnHorizon7');
+      const b15 = document.getElementById('btnHorizon15');
+
+      if (days === 7) {
+        b7.className  = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition bg-white text-[#201C2D] shadow-sm border border-[#201C2D]/8';
+        b15.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]';
+      } else {
+        b15.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition bg-white text-[#201C2D] shadow-sm border border-[#201C2D]/8';
+        b7.className  = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]';
+      }
+      renderFollowUps();
+    }
+
+    function renderFollowUps() {
+      const items = FOLLOWUPS_DATA.filter(f => matchesFilters(f) && f.daysOut <= state.followUpHorizon);
+      document.getElementById('followUpBadgeCount').textContent = items.length;
+
+      // Render Vista Lista
+      const listEl = document.getElementById('followUpListView');
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 text-center rounded-xl bg-[#FAF9F5] border border-dashed border-[#201C2D]/15">
+            <p class="text-xs font-semibold text-[#5C576B]">Sin seguimientos programados en este rango para el filtro seleccionado.</p>
+          </div>`;
+      } else {
+        listEl.innerHTML = items.map(item => {
+          const ch = getChannelMeta(item.channel);
+          return `
+            <div class="p-3 rounded-xl bg-[#FAF9F5] hover:bg-[#F0EFEB]/80 border border-[#201C2D]/8 transition flex items-start justify-between gap-3 group">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold ${item.urgent ? 'text-[#201C2D] bg-[#E4F497] px-2 py-0.5 rounded-md' : 'text-[#5C576B]'}">
+                    ${item.dayLabel}
+                  </span>
+                  ${item.urgent ? '<span class="text-[10px] font-bold uppercase tracking-wider text-[#8E7AD6]">Prioritario</span>' : ''}
+                </div>
+                <div class="text-xs font-bold text-[#201C2D] mt-1.5 truncate">${item.cliente}</div>
+                <p class="text-[11px] text-[#5C576B] leading-snug mt-0.5 line-clamp-2">${item.motivo}</p>
+              </div>
+              <button type="button" onclick="triggerQuickToast('Iniciando ${ch.label} con ${item.cliente}')"
+                class="w-9 h-9 rounded-xl ${ch.bg} ${ch.text} border ${ch.border} flex items-center justify-center shrink-0 hover:scale-105 transition"
+                title="${ch.label}">
+                <i data-lucide="${ch.icon}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Vista Calendario
+      renderMiniCalendar(items);
+      lucide.createIcons();
+    }
+
+    function changeCalMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth > 11) {
+        state.calMonth = 0;
+        state.calYear++;
+      } else if (state.calMonth < 0) {
+        state.calMonth = 11;
+        state.calYear--;
+      }
+      renderFollowUps();
+    }
+
+    function selectCalDate(dateStr) {
+      state.selectedCalDate = dateStr;
+      renderFollowUps();
+    }
+
+    function renderMiniCalendar(filteredFollowUps) {
+      const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      document.getElementById('calMonthLabel').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
+
+      const firstDay = new Date(state.calYear, state.calMonth, 1);
+      // Convertir Domingo=0..Sábado=6 a Lunes=0..Domingo=6
+      let startWeekday = firstDay.getDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const eventDates = new Set(filteredFollowUps.map(f => f.date));
+
+      let cellsHtml = '';
+      for (let i = 0; i < startWeekday; i++) {
+        cellsHtml += `<div class="h-8"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(state.calMonth + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const dateStr = `${state.calYear}-${mm}-${dd}`;
+        const isSelected = state.selectedCalDate === dateStr;
+        const hasEvent = eventDates.has(dateStr);
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalDate('${dateStr}')"
+            class="relative h-8 rounded-lg text-xs font-semibold flex flex-col items-center justify-center transition
+            ${isSelected ? 'bg-[#201C2D] text-white font-bold shadow-sm' : 'text-[#201C2D] hover:bg-[#EFEDF2]'}">
+            <span>${day}</span>
+            ${hasEvent ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-[#E4F497]' : 'bg-[#8E7AD6]'} mt-0.5"></span>` : ''}
+          </button>
+        `;
+      }
+      document.getElementById('calDaysGrid').innerHTML = cellsHtml;
+
+      // Agenda del día seleccionado
+      const [y, m, d] = state.selectedCalDate.split('-');
+      const shortMonth = monthNames[parseInt(m, 10) - 1].slice(0, 3);
+      document.getElementById('calSelectedDayTitle').textContent = `Agenda del ${parseInt(d, 10)} ${shortMonth}`;
+
+      const dayEvents = filteredFollowUps.filter(f => f.date === state.selectedCalDate);
+      document.getElementById('calSelectedDayCount').textContent = `${dayEvents.length} evento${dayEvents.length === 1 ? '' : 's'}`;
+
+      const agendaEl = document.getElementById('calDayAgendaList');
+      if (dayEvents.length === 0) {
+        agendaEl.innerHTML = `<div class="p-3 rounded-xl bg-[#FAF9F5] text-[11px] text-[#5C576B] text-center border border-[#201C2D]/6">Sin seguimientos agendados este día.</div>`;
+      } else {
+        agendaEl.innerHTML = dayEvents.map(ev => {
+          const ch = getChannelMeta(ev.channel);
+          return `
+            <div class="p-2.5 rounded-xl bg-[#FAF9F5] border-l-4 border-l-[#201C2D] border border-[#201C2D]/8 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-[#201C2D] truncate">${ev.cliente} · <span class="font-medium text-[#5C576B]">${ev.dayLabel.split('·')[1] || '10:00'}</span></div>
+                <div class="text-[11px] text-[#5C576B] truncate">${ev.motivo}</div>
+              </div>
+              <span class="w-7 h-7 rounded-lg ${ch.bg} ${ch.text} flex items-center justify-center shrink-0">
+                <i data-lucide="${ch.icon}" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 7. ACTIVITY (ÚLTIMA SEMANA)
+    // ---------------------------------------------------------------------
+    function renderActivity() {
+      const items = ACTIVITY_DATA.filter(matchesFilters);
+      const feedEl = document.getElementById('activityFeedList');
+      const chipsEl = document.getElementById('activitySummaryChips');
+
+      // Conteo por tipo para chips superiores
+      const counts = { reunion: 0, envio: 0, whatsapp: 0, mail: 0, telefono: 0 };
+      items.forEach(i => { if (counts[i.type] !== undefined) counts[i.type]++; });
+
+      chipsEl.innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-[#201C2D] text-[#E4F497]">${counts.reunion} Reuniones</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#EFEDF2] text-[#201C2D]">${counts.envio} Envíos</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#E4F497] text-[#201C2D]">${counts.whatsapp + counts.mail + counts.telefono} Comms</span>
+      `;
+
+      if (items.length === 0) {
+        feedEl.innerHTML = `
+          <div class="p-6 text-center rounded-xl bg-[#FAF9F5] border border-dashed border-[#201C2D]/15">
+            <p class="text-xs font-semibold text-[#5C576B]">No hay actividad registrada en los últimos 7 días para este filtro.</p>
+          </div>`;
+      } else {
+        feedEl.innerHTML = items.map(act => {
+          const meta = getChannelMeta(act.type);
+          return `
+            <div class="p-3 rounded-xl bg-[#FAF9F5] hover:bg-[#F0EFEB]/80 border border-[#201C2D]/8 transition flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl ${meta.bg} ${meta.text} border ${meta.border} flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#201C2D] truncate">${act.cliente}</span>
+                  <span class="text-[11px] font-medium text-[#5C576B] shrink-0">${act.timeAgo}</span>
+                </div>
+                <div class="text-xs font-semibold text-[#201C2D]/90 mt-0.5">${act.title}</div>
+                <p class="text-[11px] text-[#5C576B] mt-0.5 line-clamp-1">${act.detail}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('activityTotalFooter').textContent = `Mostrando ${items.length} movimiento${items.length === 1 ? '' : 's'} de los últimos 7 días`;
+    }
+
+    // ---------------------------------------------------------------------
+    // 8. DETALLE DE VENTAS (POR SERVICIO / POR ETAPA / POR RESPONSABLE)
+    // ---------------------------------------------------------------------
+    function setSalesDimension(dim) {
+      state.salesDimension = dim;
+      const map = {
+        servicio: document.getElementById('btnSalesServicio'),
+        etapa: document.getElementById('btnSalesEtapa'),
+        responsable: document.getElementById('btnSalesResponsable')
+      };
+      Object.entries(map).forEach(([key, btn]) => {
+        if (key === dim) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#201C2D] text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-[#5C576B] hover:text-[#201C2D]';
+        }
+      });
+      renderSalesBreakdown(DEALS_DATA.filter(matchesFilters));
+    }
+
+    function renderSalesBreakdown(filteredDeals) {
+      const container = document.getElementById('salesBreakdownChart');
+      const totalAll = filteredDeals.reduce((acc, d) => acc + d.amount, 0);
+      document.getElementById('salesDimensionTotal').textContent = formatFullCLP(totalAll);
+
+      if (filteredDeals.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center rounded-xl bg-[#FAF9F5] text-xs font-semibold text-[#5C576B]">Sin datos comerciales para el filtro actual.</div>`;
+        return;
+      }
+
+      // Agrupar según dimensión activa
+      const groups = {};
+      filteredDeals.forEach(d => {
+        let key = d.servicio;
+        if (state.salesDimension === 'etapa') key = d.stageName;
+        if (state.salesDimension === 'responsable') key = d.responsable;
+
+        if (!groups[key]) {
+          groups[key] = { label: key, amount: 0, count: 0 };
+        }
+        groups[key].amount += d.amount;
+        groups[key].count += 1;
+      });
+
+      const sorted = Object.values(groups).sort((a, b) => b.amount - a.amount);
+      const maxAmount = Math.max(...sorted.map(g => g.amount), 1);
+
+      const barColors = [
+        'bg-[#201C2D]',
+        'bg-[#8E7AD6]',
+        'bg-[#9BB528]',
+        'bg-[#5C576B]',
+        'bg-[#BFB2EA]'
+      ];
+
+      container.innerHTML = sorted.map((g, idx) => {
+        const pctShare = totalAll > 0 ? Math.round((g.amount / totalAll) * 100) : 0;
+        const widthPct = Math.max(8, Math.round((g.amount / maxAmount) * 100));
+        const colorClass = barColors[idx % barColors.length];
+
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-[#201C2D] truncate">${g.label}</span>
+                <span class="text-[11px] font-medium text-[#5C576B] shrink-0">(${g.count} ${g.count === 1 ? 'proy.' : 'proys.'})</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-extrabold text-[#201C2D]">${formatCLP(g.amount)}</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#F0EFEB] text-[#201C2D] w-11 text-center">${pctShare}%</span>
+              </div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#F0EFEB] overflow-hidden p-0.5">
+              <div class="h-full rounded-full ${colorClass} bar-transition" style="width: ${widthPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------------------
+    // 9. ENGAGEMENT (DÍAS SIN CONTACTO + CANTIDAD POR CANAL)
+    // ---------------------------------------------------------------------
+    function renderEngagement() {
+      const rows = ENGAGEMENT_DATA.filter(matchesFilters);
+
+      const recencyEl = document.getElementById('engagementRecencyList');
+      const volumeEl  = document.getElementById('engagementVolumeChart');
+
+      if (rows.length === 0) {
+        recencyEl.innerHTML = `<p class="text-xs text-[#5C576B]">Sin datos para este filtro.</p>`;
+        volumeEl.innerHTML  = `<p class="text-xs text-[#5C576B]">Sin datos para este filtro.</p>`;
+        return;
+      }
+
+      // Promedio o mínimo de días sin contacto por canal
+      const avgDays = {
+        mail: Math.round(rows.reduce((a, r) => a + r.daysSince.mail, 0) / rows.length),
+        whatsapp: Math.round(rows.reduce((a, r) => a + r.daysSince.whatsapp, 0) / rows.length),
+        telefono: Math.round(rows.reduce((a, r) => a + r.daysSince.telefono, 0) / rows.length)
+      };
+
+      // Suma total de contactos realizados por canal
+      const sumCounts = {
+        mail: rows.reduce((a, r) => a + r.counts.mail, 0),
+        whatsapp: rows.reduce((a, r) => a + r.counts.whatsapp, 0),
+        telefono: rows.reduce((a, r) => a + r.counts.telefono, 0)
+      };
+
+      const channels = [
+        { key: 'mail',     name: 'Mail',     icon: 'mail',           barColor: 'bg-[#8E7AD6]' },
+        { key: 'whatsapp', name: 'WhatsApp', icon: 'message-circle', barColor: 'bg-[#9BB528]' },
+        { key: 'telefono', name: 'Teléfono', icon: 'phone',          barColor: 'bg-[#201C2D]' }
+      ];
+
+      // Render Días sin contacto
+      recencyEl.innerHTML = channels.map(ch => {
+        const d = avgDays[ch.key];
+        const isAlert = d > 6;
+        const badgeStyle = isAlert
+          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+          : 'bg-white text-[#201C2D] border border-[#201C2D]/10';
+
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-white border border-[#201C2D]/10 flex items-center justify-center text-[#201C2D]">
+                <i data-lucide="${ch.icon}" class="w-3.5 h-3.5"></i>
+              </span>
+              <span class="text-xs font-semibold text-[#201C2D]">${ch.name}</span>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${badgeStyle}">
+              ${d} ${d === 1 ? 'día' : 'días'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      // Render Cantidad de contactos por canal
+      const totalContacts = sumCounts.mail + sumCounts.whatsapp + sumCounts.telefono;
+      const maxContact = Math.max(sumCounts.mail, sumCounts.whatsapp, sumCounts.telefono, 1);
+      document.getElementById('engagementTotalContacts').textContent = `${totalContacts} contactos`;
+
+      volumeEl.innerHTML = channels.map(ch => {
+        const c = sumCounts[ch.key];
+        const wPct = Math.max(10, Math.round((c / maxContact) * 100));
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-[#201C2D] flex items-center gap-1.5">
+                <i data-lucide="${ch.icon}" class="w-3.5 h-3.5 text-[#5C576B]"></i>
+                ${ch.name}
+              </span>
+              <span class="font-extrabold text-[#201C2D]">${c}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white border border-[#201C2D]/8 overflow-hidden">
+              <div class="h-full rounded-full ${ch.barColor} bar-transition" style="width: ${wPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Canal predominante y estado global de salud
+      const topCh = channels.reduce((prev, curr) => sumCounts[curr.key] > sumCounts[prev.key] ? curr : prev);
+      document.getElementById('engagementTopChannel').textContent = `${topCh.name} (${sumCounts[topCh.key]})`;
+
+      const minDays = Math.min(avgDays.mail, avgDays.whatsapp, avgDays.telefono);
+      const maxDays = Math.max(avgDays.mail, avgDays.whatsapp, avgDays.telefono);
+      document.getElementById('engagementLastTouchNote').textContent = `Último toque directo hace ${minDays} ${minDays === 1 ? 'día' : 'días'}`;
+
+      const healthBadge = document.getElementById('engagementHealthBadge');
+      if (maxDays > 7) {
+        healthBadge.textContent = 'Atención Canal';
+        healthBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+      } else {
+        healthBadge.textContent = 'Salud Óptima';
+        healthBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E4F497] text-[#201C2D]';
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 10. AVANCE DE PROYECTOS / METAS (TRACKER DE 5 ETAPAS OUTSIDE CO.)
+    // ---------------------------------------------------------------------
+    function renderProjectProgress(filteredDeals) {
+      if (filteredDeals.length === 0) {
+        document.getElementById('progressPercentBig').textContent = '0%';
+        document.getElementById('progressTrackFill').style.width = '10%';
+        return;
+      }
+
+      // Calcular etapa promedio ponderada o puntual si hay 1 proyecto seleccionado
+      const avgStageFloat = filteredDeals.reduce((acc, d) => acc + d.stageIndex, 0) / filteredDeals.length;
+      const activeStageNum = Math.min(5, Math.max(1, Math.round(avgStageFloat)));
+      const percentComplete = Math.round((avgStageFloat / 5) * 100);
+
+      // Destacar proyecto principal del filtro
+      const focusDeal = filteredDeals.slice().sort((a, b) => b.amount - a.amount)[0];
+
+      document.getElementById('progressPercentBig').textContent = `${percentComplete}%`;
+      document.getElementById('progressSubtitle').textContent = filteredDeals.length === 1
+        ? `${focusDeal.cliente} — ${focusDeal.proyecto}`
+        : `Promedio ponderado de ${filteredDeals.length} iniciativas en cartera`;
+
+      document.getElementById('progressCurrentMilestone').textContent =
+        `Etapa ${activeStageNum}: ${focusDeal.nextMilestone}`;
+      document.getElementById('progressNextDeadline').textContent = `Hito: ${focusDeal.deadline}`;
+      document.getElementById('progressActionableTip').textContent = focusDeal.actionTip;
+      document.getElementById('progressStageFraction').textContent = `${activeStageNum} / 5 etapas`;
+
+      // Ancho de la barra rellena (entre 16% y 98% para alinear con el nodo activo)
+      const fillWidth = activeStageNum === 1 ? 16 : activeStageNum === 5 ? 98 : ((activeStageNum - 0.5) / 4.5) * 100;
+      document.getElementById('progressTrackFill').style.width = `${Math.min(98, Math.max(16, fillWidth))}%`;
+
+      // Render Nodos Circulares sobre la barra
+      const nodesEl = document.getElementById('progressNodesContainer');
+      nodesEl.innerHTML = OUTSIDE_STAGES.map(st => {
+        const isDone    = st.num < activeStageNum;
+        const isCurrent = st.num === activeStageNum;
+
+        if (isDone) {
+          return `
+            <div class="w-7 h-7 rounded-full bg-white text-[#201C2D] flex items-center justify-center shadow-sm font-extrabold text-xs" title="${st.short} (${st.full})">
+              <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+            </div>`;
+        }
+        if (isCurrent) {
+          return `
+            <div class="w-8 h-8 rounded-full bg-[#E4F497] text-[#201C2D] ring-4 ring-[#201C2D]/20 flex items-center justify-center shadow-md font-extrabold text-xs" title="Etapa actual: ${st.short}">
+              ${st.num}
+            </div>`;
+        }
+        return `
+          <div class="w-7 h-7 rounded-full bg-white/80 text-[#5C576B] border border-[#201C2D]/15 flex items-center justify-center font-bold text-xs" title="${st.short} (${st.full})">
+            ${st.num}
+          </div>`;
+      }).join('');
+
+      // Etiquetas debajo de los nodos
+      const labelsEl = document.getElementById('progressLabelsContainer');
+      labelsEl.innerHTML = OUTSIDE_STAGES.map(st => {
+        const isCurrent = st.num === activeStageNum;
+        const isDone    = st.num < activeStageNum;
+        return `
+          <div class="flex flex-col items-center">
+            <span class="text-[11px] ${isCurrent ? 'font-extrabold text-[#201C2D]' : isDone ? 'font-bold text-[#201C2D]/85' : 'font-medium text-[#5C576B]'}">
+              ${st.num}. ${st.short}
+            </span>
+            <span class="text-[10px] text-[#5C576B] hidden sm:block">${st.full}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------------------
+    // 11. ORQUESTADOR DE ACTUALIZACIÓN GLOBAL Y NOTIFICACIONES
+    // ---------------------------------------------------------------------
+    function updateDashboard() {
+      const filteredDeals = DEALS_DATA.filter(matchesFilters);
+
+      renderKPIsAndPipeline(filteredDeals);
+      renderFollowUps();
+      renderActivity();
+      renderSalesBreakdown(filteredDeals);
+      renderEngagement();
+      renderProjectProgress(filteredDeals);
+
+      // Re-hidratar íconos de Lucide
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    let toastTimeout = null;
+    function triggerQuickToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = msg;
+
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 280);
+      }, 2600);
+    }
+
+    // Listeners de cambio en los 4 filtros globales
+    document.getElementById('filterCliente').addEventListener('change', (e) => {
+      state.cliente = e.target.value;
+      populateCascadeSelects();
+      updateDashboard();
+    });
+
+    document.getElementById('filterProyecto').addEventListener('change', (e) => {
+      state.proyecto = e.target.value;
+      populateCascadeSelects();
+      updateDashboard();
+    });
+
+    document.getElementById('filterServicio').addEventListener('change', (e) => {
+      state.servicio = e.target.value;
+      populateCascadeSelects();
+      updateDashboard();
+    });
+
+    document.getElementById('filterResponsable').addEventListener('change', (e) => {
+      state.responsable = e.target.value;
+      populateCascadeSelects();
+      updateDashboard();
+    });
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      populateCascadeSelects();
+      updateDashboard();
+    });
+  </script>
+</body>
+</html>
